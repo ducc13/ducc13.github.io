@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ducc — Projects &amp; Repositories</title>
+  <meta name="description" content="Personal site and GitHub repository index for ducc (@ducc13)." />
+  <meta name="theme-color" content="#0b0d12" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="https://github.com/ducc13" target="_blank" rel="noopener noreferrer">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ducc13.github.io</span>
+      </a>
+
+      <div class="topbar-actions">
+        <a class="icon-link" href="https://github.com/ducc13" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12 1.5a10.5 10.5 0 0 0-3.32 20.46c.53.1.72-.23.72-.5v-1.78c-2.92.63-3.54-1.24-3.54-1.24-.48-1.21-1.17-1.54-1.17-1.54-.95-.65.07-.64.07-.64 1.06.08 1.61 1.08 1.61 1.08.94 1.61 2.46 1.14 3.06.87.1-.68.37-1.14.67-1.4-2.33-.27-4.78-1.17-4.78-5.19 0-1.15.41-2.08 1.08-2.82-.11-.27-.47-1.34.1-2.79 0 0 .88-.28 2.89 1.08a10.03 10.03 0 0 1 5.26 0c2.01-1.36 2.89-1.08 2.89-1.08.57 1.45.21 2.52.1 2.79.67.74 1.08 1.67 1.08 2.82 0 4.03-2.46 4.92-4.8 5.18.38.33.72.97.72 1.96v2.9c0 .28.19.61.73.5A10.5 10.5 0 0 0 12 1.5Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="profile-name">
+        <div class="profile-row">
+          <img
+            id="avatarImg"
+            class="avatar"
+            src="https://avatars.githubusercontent.com/u/86408627?v=4"
+            alt="ducc13 avatar"
+            width="72"
+            height="72"
+          />
+          <div class="profile-meta">
+            <div class="name-line">
+              <h1 id="profile-name">ducc</h1>
+              <a class="handle" href="https://github.com/ducc13" target="_blank" rel="noopener noreferrer">@ducc13</a>
+            </div>
+            <p class="bio" id="profileBio">
+              Building interactive web tools, simulations, and engineering coursework.
+            </p>
+          </div>
+        </div>
+
+        <div class="stats-strip" aria-label="GitHub profile summary">
+          <div class="stat">
+            <span class="stat-value" id="repoCount">4</span>
+            <span class="stat-label">Public repos</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat">
+            <span class="stat-value" id="demoCount">2</span>
+            <span class="stat-label">Live demos</span>
+          </div>
+          <div class="stat-divider" aria-hidden="true"></div>
+          <div class="stat">
+            <span class="stat-value" id="followerCount">5</span>
+            <span class="stat-label">Followers</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="repos-section" aria-labelledby="repos-heading">
+        <div class="section-bar">
+          <div class="section-title-group">
+            <h2 id="repos-heading">Repositories</h2>
+            <span class="sync-pill" id="syncStatus" title="Synced with GitHub public API">
+              <span class="sync-dot" aria-hidden="true"></span>
+              <span id="syncText">Live</span>
+            </span>
+          </div>
+
+          <div class="controls">
+            <div class="filter-pills" role="tablist" aria-label="Filter repositories">
+              <button class="pill active" type="button" data-filter="all" role="tab" aria-selected="true">All</button>
+              <button class="pill" type="button" data-filter="demos" role="tab" aria-selected="false">Live Demos</button>
+            </div>
+
+            <label class="search-box" aria-label="Search repositories">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7"/>
+                <path d="m20 20-3.5-3.5"/>
+              </svg>
+              <input id="searchInput" type="search" placeholder="Filter repos…" autocomplete="off" />
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+          </div>
+        </div>
+
+        <div id="repoGrid" class="repo-grid" aria-live="polite"></div>
+
+        <p id="emptyState" class="empty-state" hidden>
+          No repositories match that filter.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>@ducc13</span>
+      <span class="footer-links">
+        <a href="https://github.com/ducc13?tab=repositories" target="_blank" rel="noopener noreferrer">All on GitHub ↗</a>
+      </span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
