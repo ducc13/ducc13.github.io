@@ -1,15 +1,13 @@
 const GITHUB_USER = "ducc13";
 
+const HIDDEN_REPOS = new Set(["ducc13.github.io", "mcp", "github-slideshow"]);
+
 // Curated fallback descriptions used only when a repository has no GitHub description yet.
 const FALLBACK_DESCRIPTIONS = {
   Seegnal:
     "Client-side interactive Signals & Systems learning lab with live expression plotting, parameter sliders, and Dirac impulse rendering.",
   "debris-sim":
     "Real-time physics-based orbital debris and satellite collision simulator built in Unity (C#) and compiled for WebGL.",
-  mcp:
-    "ECE 201 Microcontroller Programming lecture slides, ATmega328 architecture notes, and problem solutions.",
-  "github-slideshow":
-    "A robot-powered GitHub Learning Lab training repository.",
 };
 
 const LANGUAGE_COLORS = {
@@ -32,7 +30,7 @@ const SNAPSHOT_PROFILE = {
   login: "ducc13",
   avatar_url: "https://avatars.githubusercontent.com/u/86408627?v=4",
   bio: null,
-  public_repos: 4,
+  public_repos: 2,
   followers: 5,
 };
 
@@ -49,17 +47,6 @@ const SNAPSHOT_REPOS = [
     fork: false,
   },
   {
-    name: "mcp",
-    html_url: "https://github.com/ducc13/mcp",
-    homepage: "",
-    description: null,
-    language: null,
-    stargazers_count: 0,
-    forks_count: 0,
-    pushed_at: "2026-12-03T06:43:05Z",
-    fork: false,
-  },
-  {
     name: "debris-sim",
     html_url: "https://github.com/ducc13/debris-sim",
     homepage: "https://ducc13.github.io/debris-sim/",
@@ -68,17 +55,6 @@ const SNAPSHOT_REPOS = [
     stargazers_count: 0,
     forks_count: 0,
     pushed_at: "2026-10-27T05:53:52Z",
-    fork: false,
-  },
-  {
-    name: "github-slideshow",
-    html_url: "https://github.com/ducc13/github-slideshow",
-    homepage: "https://lab.github.com/githubtraining/introduction-to-github",
-    description: "A robot powered training repository :robot:",
-    language: "HTML",
-    stargazers_count: 0,
-    forks_count: 0,
-    pushed_at: "2026-09-01T05:42:58Z",
     fork: false,
   },
 ];
@@ -158,7 +134,7 @@ function renderProfile(profile, repos) {
     els.profileBio.textContent = profile.bio;
   }
 
-  const visibleRepos = repos.filter((r) => r.name.toLowerCase() !== "ducc13.github.io");
+  const visibleRepos = repos.filter((r) => !HIDDEN_REPOS.has(r.name.toLowerCase()));
   const demoTotal = visibleRepos.filter(hasLiveDemo).length;
 
   els.repoCount.textContent = String(visibleRepos.length);
@@ -172,7 +148,7 @@ function renderRepos() {
   const query = state.query.trim().toLowerCase();
 
   const filtered = state.repos
-    .filter((repo) => repo.name.toLowerCase() !== "ducc13.github.io")
+    .filter((repo) => !HIDDEN_REPOS.has(repo.name.toLowerCase()))
     .filter((repo) => {
       if (state.filter === "demos" && !hasLiveDemo(repo)) {
         return false;
