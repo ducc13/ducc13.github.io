@@ -315,6 +315,13 @@ function showTooltip(cell) {
   els.contribTooltip.style.left = `${rect.left + rect.width / 2}px`;
   els.contribTooltip.style.top = `${rect.top - 8}px`;
   els.contribTooltip.hidden = false;
+
+  const tipRect = els.contribTooltip.getBoundingClientRect();
+  const pad = 12;
+  const minCenter = pad + tipRect.width / 2;
+  const maxCenter = window.innerWidth - pad - tipRect.width / 2;
+  const clamped = Math.min(Math.max(rect.left + rect.width / 2, minCenter), maxCenter);
+  els.contribTooltip.style.left = `${clamped}px`;
 }
 
 function hideTooltip() {
