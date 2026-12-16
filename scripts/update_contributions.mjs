@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 
 const USERNAME = "ducc13";
 const SOURCE_URL = `https://github.com/users/${USERNAME}/contributions`;
@@ -57,6 +57,20 @@ async function main() {
   days.sort((a, b) => a.date.localeCompare(b.date));
 
   const totalContributions = days.reduce((sum, day) => sum + day.count, 0);
+
+  try {
+    const existingRaw = await readFile(OUTPUT_PATH, "utf8");
+    const existing = JSON.parse(existingRaw);
+    if (
+      existing?.totalContributions === totalContributions &&
+      JSON.stringify(existing?.days) === JSON.stringify(days)
+    ) {
+      console.log(`Contributions unchanged (${totalContributions} total). Skipping write.`);
+      return;
+    }
+  } catch {
+    // Proceed to write if contributions.json does not exist or cannot be parsed.
+  }
 
   const payload = {
     username: USERNAME,
