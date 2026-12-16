@@ -79,6 +79,14 @@ const els = {
   emptyState: document.getElementById("emptyState"),
   searchInput: document.getElementById("searchInput"),
   filterPills: document.querySelectorAll(".pill[data-filter]"),
+  activitySection: document.getElementById("activitySection"),
+  activityCard: document.getElementById("activityCard"),
+  activityRange: document.getElementById("activityRange"),
+  activityCount: document.getElementById("activityCount"),
+  activityNote: document.getElementById("activityNote"),
+  heatmapMonths: document.getElementById("heatmapMonths"),
+  heatmapGrid: document.getElementById("heatmapGrid"),
+  contribTooltip: document.getElementById("contribTooltip"),
 };
 
 function initTheme() {
@@ -245,6 +253,161 @@ async function syncWithGitHub() {
   }
 }
 
+const MIN_CONTRIB_WEEKS = 20;
+
+function groupDaysIntoWeeks(days) {
+  if (!days || days.length === 0) return [];
+  const weeks = [];
+  let currentWeek = new Array(7).fill(null);
+
+  for (const day of days) {
+    const weekday = new Date(`${day.date}T00:00:00Z`).getUTCDay();
+    if (weekday === 0 && currentWeek.some(Boolean)) {
+      weeks.push(currentWeek);
+      currentWeek = new Array(7).fill(null);
+    }
+    currentWeek[weekday] = day;
+  }
+  if (currentWeek.some(Boolean)) {
+    weeks.push(currentWeek);
+  }
+  return weeks;
+}
+
+function selectDynamicWeeks(weeks) {
+  const firstActiveIdx = weeks.findIndex((week) =>
+    week.some((day) => day && day.count > 0)
+  );
+  const minStartIdx = Math.max(0, weeks.length - MIN_CONTRIB_WEEKS);
+  const startIdx = firstActiveIdx === -1 ? minStartIdx : Math.min(firstActiveIdx, minStartIdx);
+  return weeks.slice(startIdx);
+}
+
+function formatDayLabel(day) {
+  const date = new Date(`${day.date}T00:00:00Z`).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  if (day.count === 0) return `No contributions on ${date}`;
+  return `${day.count} contribution${day.count === 1 ? "" : "s"} on ${date}`;
+}
+
+function formatRangeLabel(displayedWeeks) {
+  const flat = displayedWeeks.flat().filter(Boolean);
+  if (flat.length === 0) return "";
+  const first = new Date(`${flat[0].date}T00:00:00Z`);
+  const last = new Date(`${flat[flat.length - 1].date}T00:00:00Z`);
+  const sameYear = first.getUTCFullYear() === last.getUTCFullYear();
+  const startMonth = first.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+  const endMonth = last.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" });
+  return sameYear
+    ? `${startMonth} – ${endMonth} ${last.getUTCFullYear()}`
+    : `${startMonth} ${first.getUTCFullYear()} – ${endMonth} ${last.getUTCFullYear()}`;
+}
+
+function showTooltip(cell) {
+  const label = cell.dataset.tooltip;
+  if (!label) return;
+  const rect = cell.getBoundingClientRect();
+  els.contribTooltip.textContent = label;
+  els.contribTooltip.style.left = `${rect.left + rect.width / 2}px`;
+  els.contribTooltip.style.top = `${rect.top - 8}px`;
+  els.contribTooltip.hidden = false;
+}
+
+function hideTooltip() {
+  els.contribTooltip.hidden = true;
+}
+
+function renderContributions(data) {
+  const allWeeks = groupDaysIntoWeeks(data?.days);
+  if (allWeeks.length === 0) return;
+
+  const displayedWeeks = selectDynamicWeeks(allWeeks);
+  const weekCount = displayedWeeks.length;
+  const isWide = weekCount > 38;
+  const cellSize = weekCount > 44 ? 12 : weekCount > 32 ? 13 : 14;
+
+  els.activityCard.classList.toggle("activity-card--wide", isWide);
+  els.activityCard.style.setProperty("--weeks", String(weekCount));
+  els.activityCard.style.setProperty("--cell-size", `${cellSize}px`);
+
+  const visibleTotal = displayedWeeks
+    .flat()
+    .reduce((sum, day) => sum + (day ? day.count : 0), 0);
+  const activeDays = displayedWeeks
+    .flat()
+    .filter((day) => day && day.count > 0).length;
+
+  const rangeText = formatRangeLabel(displayedWeeks);
+  els.activityCount.textContent = String(visibleTotal);
+  els.activityRange.textContent = `${weekCount} weeks`;
+  els.activityNote.textContent =
+    weekCount < allWeeks.length
+      ? `${rangeText} · ${activeDays} active days`
+      : `${rangeText} · full 52-week view`;
+
+  // Render month labels aligned to week columns
+  const monthCols = [];
+  let prevMonth = -1;
+  displayedWeeks.forEach((week, colIdx) => {
+    const firstDay = week.find(Boolean);
+    if (!firstDay) return;
+    const month = new Date(`${firstDay.date}T00:00:00Z`).getUTCMonth();
+    if (month !== prevMonth) {
+      monthCols.push({
+        colIdx,
+        label: new Date(`${firstDay.date}T00:00:00Z`).toLocaleDateString("en-US", {
+          month: "short",
+          timeZone: "UTC",
+        }),
+      });
+      prevMonth = month;
+    }
+  });
+
+  // Avoid label collision if the first visible week is the end of a month
+  if (monthCols.length >= 2 && monthCols[1].colIdx - monthCols[0].colIdx < 3) {
+    monthCols.shift();
+  }
+
+  const labelByCol = new Map(monthCols.map((m) => [m.colIdx, m.label]));
+  els.heatmapMonths.innerHTML = displayedWeeks
+    .map((_, colIdx) => `<span>${labelByCol.get(colIdx) || ""}</span>`)
+    .join("");
+
+  // Render 7xN grid in column-major order (Sun..Sat)
+  const cellsHtml = [];
+  for (const week of displayedWeeks) {
+    for (const day of week) {
+      if (!day) {
+        cellsHtml.push(`<span class="contrib-cell contrib-cell--empty" aria-hidden="true"></span>`);
+      } else {
+        const tooltip = escapeHtml(formatDayLabel(day));
+        cellsHtml.push(
+          `<span class="contrib-cell" tabindex="0" role="gridcell" data-level="${day.level}" data-tooltip="${tooltip}" aria-label="${tooltip}"></span>`
+        );
+      }
+    }
+  }
+  els.heatmapGrid.innerHTML = cellsHtml.join("");
+
+  els.activitySection.hidden = false;
+}
+
+async function loadContributions() {
+  try {
+    const res = await fetch(`contributions.json?t=${Date.now()}`);
+    if (!res.ok) return;
+    const data = await res.json();
+    renderContributions(data);
+  } catch {
+    // Keep section hidden if contributions.json is unavailable.
+  }
+}
+
 function bindEvents() {
   els.filterPills.forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -274,6 +437,25 @@ function bindEvents() {
       els.searchInput.focus();
     }
   });
+
+  els.heatmapGrid.addEventListener("mouseover", (event) => {
+    const cell = event.target.closest(".contrib-cell[data-tooltip]");
+    if (cell) showTooltip(cell);
+  });
+
+  els.heatmapGrid.addEventListener("mouseout", (event) => {
+    if (!event.relatedTarget || !els.heatmapGrid.contains(event.relatedTarget)) {
+      hideTooltip();
+    }
+  });
+
+  els.heatmapGrid.addEventListener("focusin", (event) => {
+    const cell = event.target.closest(".contrib-cell[data-tooltip]");
+    if (cell) showTooltip(cell);
+  });
+
+  els.heatmapGrid.addEventListener("focusout", hideTooltip);
+  window.addEventListener("scroll", hideTooltip, { passive: true });
 }
 
 initTheme();
@@ -281,3 +463,4 @@ bindEvents();
 renderProfile(SNAPSHOT_PROFILE, SNAPSHOT_REPOS);
 renderRepos();
 syncWithGitHub();
+loadContributions();

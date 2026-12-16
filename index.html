@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=3" />
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -115,6 +115,55 @@
           No repositories match that filter.
         </p>
       </section>
+
+      <section class="activity-section" id="activitySection" aria-labelledby="activity-heading" hidden>
+        <div class="section-bar">
+          <div class="section-title-group">
+            <h2 id="activity-heading">Activity</h2>
+            <span class="activity-range" id="activityRange"></span>
+          </div>
+
+          <div class="legend" aria-label="Contribution intensity legend">
+            <span>Less</span>
+            <span class="legend-cells" aria-hidden="true">
+              <span class="contrib-cell" data-level="0"></span>
+              <span class="contrib-cell" data-level="1"></span>
+              <span class="contrib-cell" data-level="2"></span>
+              <span class="contrib-cell" data-level="3"></span>
+              <span class="contrib-cell" data-level="4"></span>
+            </span>
+            <span>More</span>
+          </div>
+        </div>
+
+        <div class="activity-card" id="activityCard">
+          <div class="activity-summary">
+            <div class="activity-total">
+              <span class="activity-count" id="activityCount">0</span>
+              <span class="activity-label">contributions</span>
+            </div>
+            <p class="activity-note" id="activityNote"></p>
+          </div>
+
+          <div class="heatmap-scroll">
+            <div class="heatmap-wrap">
+              <div class="heatmap-months" id="heatmapMonths" aria-hidden="true"></div>
+              <div class="heatmap-body">
+                <div class="heatmap-weekdays" aria-hidden="true">
+                  <span></span>
+                  <span>Mon</span>
+                  <span></span>
+                  <span>Wed</span>
+                  <span></span>
+                  <span>Fri</span>
+                  <span></span>
+                </div>
+                <div class="heatmap-grid" id="heatmapGrid" role="grid" aria-label="GitHub contributions"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="footer">
@@ -125,6 +174,7 @@
     </footer>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <div class="contrib-tooltip" id="contribTooltip" role="tooltip" hidden></div>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
